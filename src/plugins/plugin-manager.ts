@@ -79,19 +79,15 @@ export class PluginManager {
 
   async output(): Promise<PluginOutput> {
     const data: PluginOutput = {};
-    try {
-      for (const [, plugin] of this.plugins) {
-        if (plugin instanceof NetworkManager) {
-          data.networkinfo = plugin.stop();
-        } else if (plugin instanceof Tracing) {
-          const result = await plugin.stop(this.driver.client);
-          Object.assign(data, { ...result });
-        } else if (plugin instanceof BrowserConsole) {
-          data.browserconsole = plugin.stop();
-        }
+    for (const [, plugin] of this.plugins) {
+      if (plugin instanceof NetworkManager) {
+        data.networkinfo = plugin.stop();
+      } else if (plugin instanceof Tracing) {
+        const result = await plugin.stop(this.driver.client);
+        Object.assign(data, { ...result });
+      } else if (plugin instanceof BrowserConsole) {
+        data.browserconsole = plugin.stop();
       }
-    } catch (e) {
-      console.error('Error capturing data', e.message);
     }
     return data;
   }

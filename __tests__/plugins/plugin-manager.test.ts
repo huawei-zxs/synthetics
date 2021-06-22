@@ -24,7 +24,7 @@
  */
 
 import { NetworkManager } from '../../src/plugins/network';
-import { PluginManager } from '../../src/plugins';
+import { PluginManager, Tracing } from '../../src/plugins';
 
 jest.mock('../../src/plugins/network');
 
@@ -49,5 +49,13 @@ describe('plugin manager', () => {
     await pluginManager.output();
     expect(instance.start).toHaveBeenCalled();
     expect(instance.stop).toHaveBeenCalled();
+  });
+
+  it('swallow plugin errors while generating output', async () => {
+    const pluginManager = new PluginManager({} as any);
+    const failingPlugin = new Tracing({ filmstrips: false, trace: false });
+    jest.spyOn(failingPlugin, 'stop').mockRejectedValue(new Error('boom'));
+    (pluginManager as any).plugins.set('Tracing', failingPlugin);
+    await expect(pluginManager.output()).resolves.toEqual({});
   });
 });
