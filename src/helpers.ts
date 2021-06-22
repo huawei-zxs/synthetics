@@ -98,8 +98,7 @@ export async function runParallel(
   callbacks: Array<HooksCallback>,
   args: HooksArgs
 ) {
-  const promises = callbacks.map(cb => cb(args));
-  return await Promise.all(promises);
+  callbacks.forEach(cb => cb(args));
 }
 
 export function isDepInstalled(dep) {

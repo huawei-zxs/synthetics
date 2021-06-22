@@ -72,6 +72,28 @@ describe('runner', () => {
     expect(runner.hooks.afterAll).toEqual([noop]);
   });
 
+  it('run hooks - wait for async hooks to complete before proceeding', async () => {
+    const result: string[] = [];
+    runner.addHook('beforeAll', async () => {
+      await new Promise(resolve => setTimeout(resolve, 20));
+      result.push('beforeAll:complete');
+    });
+    runner.addHook('afterAll', async () => {
+      await new Promise(resolve => setTimeout(resolve, 20));
+      result.push('afterAll:complete');
+    });
+    await runner.runBeforeAllHook({ env: 'testing', params: {} });
+    result.push('journeys:start');
+    await runner.runAfterAllHook({ env: 'testing', params: {} });
+    result.push('run:complete');
+    expect(result).toEqual([
+      'beforeAll:complete',
+      'journeys:start',
+      'afterAll:complete',
+      'run:complete',
+    ]);
+  });
+
   it('run journey - with events payload', async () => {
     const journey = new Journey({ name: 'j1' }, noop);
     const step = journey.addStep('step1', noop);
