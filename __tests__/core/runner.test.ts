@@ -498,4 +498,30 @@ describe('runner', () => {
       fd: expect.any(Number),
     });
   });
+
+  it('run api - supports running multiple times sequentially', async () => {
+    let count = 0;
+    runner.on('journey:register', () => count++);
+    runner.addJourney(new Journey({ name: 'j1' }, noop));
+    const first = await runner.run({
+      wsEndpoint,
+      outfd: fs.openSync(dest, 'w'),
+      dryRun: true,
+    });
+    expect(first).toEqual({});
+    expect(count).toBe(1);
+    /**
+     * Runner should be reusable after a completed run and any
+     * newly added journey must be registered on the next run
+     */
+    runner.addJourney(new Journey({ name: 'j2' }, noop));
+    const second = await runner.run({
+      wsEndpoint,
+      outfd: fs.openSync(dest, 'w'),
+      dryRun: true,
+    });
+    expect(second).toEqual({});
+    expect(count).toBe(2);
+  });
+
 });
