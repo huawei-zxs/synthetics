@@ -377,6 +377,25 @@ describe('runner', () => {
     expect(count).toBe(2);
   });
 
+  it('can run journeys on subsequent run invocations', async () => {
+    runner.addJourney(new Journey({ name: 'j1' }, noop));
+    const first = await runner.run({
+      wsEndpoint,
+      outfd: fs.openSync(dest, 'w'),
+    });
+    runner.addJourney(new Journey({ name: 'j2' }, noop));
+    const second = await runner.run({
+      wsEndpoint,
+      outfd: fs.openSync(dest, 'w'),
+    });
+    expect(first).toEqual({
+      j1: { status: 'succeeded' },
+    });
+    expect(second).toEqual({
+      j2: { status: 'succeeded' },
+    });
+  });
+
   it('run - should preserve order hooks/journeys/steps', async () => {
     const result = [];
     runner.addHook('beforeAll', async () => result.push('beforeAll1'));

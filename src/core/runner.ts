@@ -409,7 +409,6 @@ export default class Runner extends EventEmitter {
     rmdirSync(CACHE_PATH, { recursive: true });
     this.currentJourney = null;
     this.journeys = [];
-    this.active = false;
     this.emit('end', {});
   }
 }
