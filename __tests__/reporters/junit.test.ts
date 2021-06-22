@@ -96,6 +96,43 @@ describe('junit reporter', () => {
     expect(buffer.toString()).toMatchSnapshot();
   });
 
+  it('escapes XML special characters in error messages', async () => {
+    runner.emit('journey:start', {
+      journey: j1,
+      params: { environment: 'testing' },
+      timestamp,
+    });
+    const error = new Error('expected <10> got 5 & 3');
+    error.stack = 'at /__tests/reporters/junit.test.ts';
+    runner.emit('step:end', {
+      journey: j1,
+      status: 'failed',
+      error,
+      step: s1,
+      start: 0,
+      end: 1,
+    });
+    runner.emit('journey:end', {
+      journey: j1,
+      start: 0,
+      status: 'failed',
+      options: {},
+    });
+    runner.emit('end', 'done');
+    stream.end();
+    await new Promise(resolve => stream.once('finish', resolve));
+    const fd = fs.openSync(dest, 'r');
+    const buffer = fs.readFileSync(fd);
+    const output = buffer.toString();
+    /**
+     * `<`, `>` and `&` in the error message must each be escaped exactly
+     * once, so the XML parses back to the original message
+     */
+    expect(output).toContain('message="expected &lt;10&gt; got 5 &amp; 3"');
+    expect(output).not.toContain('&amp;lt;');
+    expect(output).not.toContain('&amp;gt;');
+  });
+
   it('writes the output to a file', async () => {
     const filepath = join(__dirname, '../../tmp', 'junit.xml');
     process.env.SYNTHETICS_JUNIT_FILE = filepath;
