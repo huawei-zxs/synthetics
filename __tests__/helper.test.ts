@@ -31,6 +31,7 @@ import {
   findPkgJsonByTraversing,
   generateTempPath,
   rewriteErrorStack,
+  rewriteErrorMessage,
   findPWLogsIndexes,
   microSecsToSeconds,
 } from '../src/helpers';
@@ -125,6 +126,47 @@ it('rewrite error stack from Playwright', () => {
     '    at Page.hover (mockedPath/client/page.js:415:21)',
     '    at Step.eval [as callback] (eval at loadInlineScript (mockedPath/src/cli.ts:52:20), <anonymous>:10:14)',
   ]);
+});
+
+it('rewrite error message from Playwright', () => {
+  const playwrightMessage = `Error: page.hover: Frame has been detached.
+  =========================== logs ===========================
+  [api] waiting for selector "css=[data-nav-item=products]"
+  [api]   selector resolved to visible <li data-nav-item="products" class="jsx-4008395266 n…>…</li>
+  ============================================================
+  Note: use DEBUG=pw:api environment variable and rerun to capture Playwright logs.`;
+
+  const indexes = findPWLogsIndexes(playwrightMessage);
+  expect(indexes).toEqual([1, 4]);
+  const newMessage = rewriteErrorMessage(playwrightMessage, indexes[0]);
+  expect(newMessage).toBe('Error: page.hover: Frame has been detached.');
+});
+
+it('format errors from Playwright', () => {
+  const error = new Error(`page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:9999
+  =========================== logs ===========================
+  [api] navigating to "http://localhost:9999", waiting until "load"
+  [api]   navigated to "http://localhost:9999"
+  [api]   waiting for the page to reach the load state
+  [api]   loaded
+  [api]   done
+  ============================================================
+  Note: use DEBUG=pw:api environment variable and rerun to capture Playwright logs.`);
+  const formatted = formatError(error);
+  expect(formatted.message).toBe(
+    'page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:9999'
+  );
+  expect(formatted.stack).toContain(
+    '[api] navigating to "http://localhost:9999", waiting until "load"'
+  );
+  expect(formatted.stack).toContain(
+    '[api]   navigated to "http://localhost:9999"'
+  );
+  expect(formatted.stack).not.toContain(
+    '[api]   waiting for the page to reach the load state'
+  );
+  expect(formatted.stack).not.toContain('[api]   loaded');
+  expect(formatted.stack).not.toContain('[api]   done');
 });
 
 it('does not rewrite non playwright errors', () => {

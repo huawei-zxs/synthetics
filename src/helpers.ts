@@ -183,10 +183,10 @@ export function findPWLogsIndexes(msgOrStack: string): [number, number] {
   const logStart = /[=]{3,} logs [=]{3,}/;
   const logEnd = /[=]{10,}/;
   lines.forEach((line, index) => {
-    if (logStart.test(line)) {
-      startIndex = index;
-    } else if (logEnd.test(line)) {
+    if (logEnd.test(line)) {
       endIndex = index;
+    } else if (logStart.test(line)) {
+      startIndex = index;
     }
   });
   return [startIndex, endIndex];
