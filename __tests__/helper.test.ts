@@ -67,6 +67,20 @@ it('format errors', () => {
   });
 });
 
+it('format errors with playwright logs', () => {
+  const message = [
+    'page.click: Timeout 30000ms exceeded.',
+    '  =========================== logs ===========================',
+    '  waiting for selector "button"',
+    '  ============================================================',
+    '  Note: use DEBUG=pw:api environment variable and rerun to capture Playwright logs.',
+  ].join('\n');
+  const error = new Error(message);
+  const formatted = formatError(error);
+  expect(formatted.message).toBe('page.click: Timeout 30000ms exceeded.');
+  expect(formatted.message).not.toContain('logs');
+});
+
 it('throw error when no package.json found', async () => {
   try {
     const tempPath = generateTempPath();
