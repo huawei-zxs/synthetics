@@ -88,6 +88,32 @@ describe('base reporter', () => {
     expect(buffer.toString()).toMatchSnapshot();
   });
 
+  it('renders step duration in truncated integer milliseconds', async () => {
+    jest.spyOn(helpers, 'now').mockImplementation(() => 1234.56789);
+    const { stream } = new BaseReporter(runner, { fd: fs.openSync(dest, 'w') });
+    runner.emit('start', { numJourneys: 1 });
+    runner.emit('journey:start', {
+      journey: j1,
+      params: { environment: 'testing' },
+      timestamp,
+    });
+    runner.emit('step:end', {
+      journey: j1,
+      status: 'succeeded',
+      step: step('s1', () => {}),
+      url: 'dummy',
+      start: 0,
+      end: 1.23456789,
+    });
+    runner.emit('end', 'done');
+    stream.end();
+    await new Promise(resolve => stream.once('finish', resolve));
+    const buffer = fs.readFileSync(fs.openSync(dest, 'r'));
+    const output = buffer.toString();
+    expect(output).toContain("✓  Step: 's1' succeeded (1234 ms)");
+    expect(output).toContain('1 passed (1234 ms)');
+  });
+
   it('render hook errors without steps', async () => {
     runner.emit('start', { numJourneys: 1 });
     runner.emit('journey:start', {
