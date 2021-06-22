@@ -55,7 +55,7 @@ function renderError(error) {
 }
 
 function renderDuration(durationMs) {
-  return parseInt(durationMs);
+  return parseFloat(durationMs);
 }
 
 export default class BaseReporter {
