@@ -226,7 +226,7 @@ export function formatError(error: Error) {
   const indexes = findPWLogsIndexes(message);
   return {
     name,
-    message: rewriteErrorMessage(message, indexes[0]),
+    message: rewriteErrorMessage(message, indexes[1]),
     stack: rewriteErrorStack(stack, indexes),
   };
 }

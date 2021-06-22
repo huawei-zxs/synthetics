@@ -67,6 +67,20 @@ it('format errors', () => {
   });
 });
 
+it('strips playwright logs from the formatted error message', () => {
+  const message = [
+    'page.hover: Frame has been detached.',
+    '  =========================== logs ===========================',
+    '  [api] waiting for selector "css=[data-nav-item=products]"',
+    '  [api]   selector resolved to visible <li data-nav-item="products">',
+    '  ============================================================',
+  ].join('\n');
+  const error = new Error(message);
+  const formatted = formatError(error);
+  expect(formatted.message).toBe('page.hover: Frame has been detached.');
+  expect(formatted.message).not.toContain('logs');
+});
+
 it('throw error when no package.json found', async () => {
   try {
     const tempPath = generateTempPath();
