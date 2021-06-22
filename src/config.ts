@@ -75,7 +75,8 @@ function readAndParseConfig(configPath) {
     const requiredModule = require(configPath);
     return interopRequireDefault(requiredModule).default;
   } catch (e) {
-    throw new Error('Unable to read synthetics config: ' + configPath);
+    console.error('Unable to read synthetics config: ' + configPath);
+    return {};
   }
 }
 

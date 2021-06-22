@@ -24,6 +24,7 @@
  */
 
 import { join } from 'path';
+import { writeFileSync, unlinkSync } from 'fs';
 import { generateTempPath } from '../src/helpers';
 import { readConfig } from '../src/config';
 
@@ -56,5 +57,17 @@ describe('Config', () => {
 
   it('recursively look for configs and exit', async () => {
     expect(readConfig('development')).toEqual({});
+  });
+
+  it('throw error when config is invalid', async () => {
+    const configPath = generateTempPath();
+    writeFileSync(configPath, 'throw new Error(\"boom in config\");');
+    try {
+      expect(() => readConfig('development', configPath)).toThrowError(
+        'Unable to read synthetics config: ' + configPath
+      );
+    } finally {
+      unlinkSync(configPath);
+    }
   });
 });
