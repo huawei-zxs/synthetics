@@ -42,6 +42,11 @@ it('indent message with seperator', () => {
   expect(indent(message, separator)).toEqual(separator + message);
 });
 
+it('indents every line of a multiline string', () => {
+  const message = 'first line\nsecond line';
+  expect(indent(message)).toEqual('   first line\n   second line');
+});
+
 it('get monotonic clock time', () => {
   jest.spyOn(process, 'hrtime').mockImplementation(() => {
     return [392583, 998697551];

@@ -38,7 +38,7 @@ const SEPARATOR = '\n';
 export function noop() {}
 
 export function indent(lines: string, tab = '   ') {
-  return lines.replace(/^/gm, tab);
+  return lines.replace(/^/g, tab);
 }
 
 export const symbols = {
