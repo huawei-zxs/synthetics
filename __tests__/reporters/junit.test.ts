@@ -125,4 +125,36 @@ describe('junit reporter', () => {
     fs.unlinkSync(filepath);
     process.env.SYNTHETICS_JUNIT_FILE = '';
   });
+
+  it('reports the total duration in seconds on the testsuites element', async () => {
+    /**
+     * Override the `now` mock with a non-zero value so that the
+     * milliseconds to seconds conversion of the root <testsuites>
+     * time attribute is actually exercised
+     */
+    jest.spyOn(helpers, 'now').mockImplementation(() => 1234);
+    runner.emit('journey:start', {
+      journey: j1,
+      params: { environment: 'testing' },
+      timestamp,
+    });
+    runner.emit('step:end', {
+      journey: j1,
+      status: 'succeeded',
+      step: s1,
+      start: 0,
+      end: 1,
+    });
+    runner.emit('journey:end', {
+      journey: j1,
+      start: 0,
+      status: 'succeeded',
+      options: {},
+    });
+    runner.emit('end', 'done');
+    stream.end();
+    await new Promise(resolve => stream.once('finish', resolve));
+    const buffer = fs.readFileSync(fs.openSync(dest, 'r'));
+    expect(buffer.toString()).toContain('time="1.234"');
+  });
 });

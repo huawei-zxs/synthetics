@@ -133,7 +133,7 @@ export default class JUnitReporter extends BaseReporter {
           failures: this.totalFailures,
           skipped: this.totalSkipped,
           errors: 0,
-          time: parseInt(String(now())) / 1000,
+          time: parseInt(String(now())),
         },
         children: [...journeyMap.values()],
       };
