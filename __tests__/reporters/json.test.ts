@@ -272,6 +272,21 @@ describe('json reporter', () => {
     expect(screenshot1).toEqual(screenshot2);
   });
 
+  it('skip corrupt screenshot files instead of throwing', async () => {
+    const corruptDir = join(FIXTURES_DIR, 'corrupt-screenshots');
+    mkdirSync(corruptDir, { recursive: true });
+    fs.writeFileSync(join(corruptDir, 'broken.json'), '{invalid json');
+    const callback = jest.fn();
+    try {
+      await expect(gatherScreenshots(corruptDir, callback)).resolves.toEqual(
+        []
+      );
+      expect(callback).not.toHaveBeenCalled();
+    } finally {
+      fs.rmdirSync(corruptDir, { recursive: true });
+    }
+  });
+
   describe('screenshots', () => {
     const sourceDir = join(FIXTURES_DIR, 'screenshots');
     const destDir = join(helpers.CACHE_PATH, 'screenshots');

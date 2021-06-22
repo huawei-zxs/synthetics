@@ -335,13 +335,9 @@ export async function gatherScreenshots(
   const screenshots: Array<ScreenshotOutput> = [];
   if (isDirectory(screenshotsPath)) {
     await totalist(screenshotsPath, async (_, absPath) => {
-      try {
-        const content = readFileSync(absPath, 'utf8');
-        const { step, data } = JSON.parse(content);
-        await callback(step, data);
-      } catch (_) {
-        // TODO: capture progarammatic synthetic errors under different type
-      }
+      const content = readFileSync(absPath, 'utf8');
+      const { step, data } = JSON.parse(content);
+      await callback(step, data);
     });
   }
   return screenshots;
