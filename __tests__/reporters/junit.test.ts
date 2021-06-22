@@ -125,4 +125,35 @@ describe('junit reporter', () => {
     fs.unlinkSync(filepath);
     process.env.SYNTHETICS_JUNIT_FILE = '';
   });
+
+  it('escapes xml special characters in the report', async () => {
+    const err = new Error('boom < & >');
+    err.stack = 'at /__tests/reporters/junit.test.ts';
+    runner.emit('journey:start', {
+      journey: j1,
+      params: { environment: 'testing' },
+      timestamp,
+    });
+    runner.emit('step:end', {
+      journey: j1,
+      status: 'failed',
+      error: err,
+      step: step('s1 <tag> & co', () => {}),
+      start: 0,
+      end: 1,
+    });
+    runner.emit('journey:end', {
+      journey: j1,
+      start: 0,
+      status: 'failed',
+      options: {},
+    });
+    runner.emit('end', 'done');
+    stream.end();
+    await new Promise(resolve => stream.once('finish', resolve));
+    const output = fs.readFileSync(fs.openSync(dest, 'r'), 'utf-8');
+    expect(output).toContain('name="s1 &lt;tag&gt; &amp; co"');
+    expect(output).toContain('message="boom &lt; &amp; &gt;"');
+    expect(output).not.toContain('&amp;lt;');
+  });
 });

@@ -155,9 +155,9 @@ export default class JUnitReporter extends BaseReporter {
 function escape(text: string): string {
   return text
     .replace(/"/g, '&quot;')
-    .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/&/g, '&amp;');
 }
 
 function serializeEntries(entry: XMLEntry, tokens: string[] = [], space = '') {
