@@ -46,9 +46,7 @@ function renderError(error) {
     output += inner + 'stack: |-\n';
     stack = rewriteErrorStack(stack, findPWLogsIndexes(stack));
     const lines = String(stack).split('\n');
-    for (const line of lines) {
-      output += inner + '  ' + line + '\n';
-    }
+    output += inner + '  ' + lines.join('\n') + '\n';
   }
   output += container;
   return red(output);

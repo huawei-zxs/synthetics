@@ -117,4 +117,40 @@ describe('base reporter', () => {
     const buffer = fs.readFileSync(fs.openSync(dest, 'r'));
     expect(buffer.toString()).toMatchSnapshot();
   });
+
+  it('indents every line of a multi-line error stack', async () => {
+    const { stream } = new BaseReporter(runner, { fd: fs.openSync(dest, 'w') });
+    runner.emit('start', { numJourneys: 1 });
+    runner.emit('journey:start', {
+      journey: j1,
+      params: { environment: 'testing' },
+      timestamp,
+    });
+    const error = {
+      name: 'Error',
+      message: 'step failed',
+      stack:
+        'Error: step failed\n' +
+        '    at first (file.js:1:1)\n' +
+        '    at second (file.js:2:1)',
+    };
+    runner.emit('step:end', {
+      journey: j1,
+      status: 'failed',
+      error,
+      step: step('s1', () => {}),
+      url: 'dummy',
+      start: 0,
+      end: 1,
+    });
+    runner.emit('end', 'done');
+    /**
+     * Close the underyling stream writing to FD to read all its contents
+     */
+    stream.end();
+    await new Promise(resolve => stream.once('finish', resolve));
+    const buffer = fs.readFileSync(fs.openSync(dest, 'r'));
+    expect(buffer.toString()).toMatchSnapshot();
+  });
+
 });

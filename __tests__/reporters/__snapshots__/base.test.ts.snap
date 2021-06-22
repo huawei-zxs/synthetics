@@ -1,5 +1,22 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`base reporter indents every line of a multi-line error stack 1`] = `
+"
+Journey: j1
+   ✖  Step: 's1' failed (1000 ms)
+   ---
+      stack: |-
+        Error: step failed
+            at first (file.js:1:1)
+            at second (file.js:2:1)
+   ---
+
+
+ 1 failed (0 ms) 
+
+"
+`;
+
 exports[`base reporter render hook errors without steps 1`] = `
 "
 Journey: j1
