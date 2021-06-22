@@ -44,8 +44,8 @@ export function indent(lines: string, tab = '   ') {
 export const symbols = {
   warning: yellow('⚠'),
   skipped: cyan('-'),
-  succeeded: green('✓'),
-  failed: red('✖'),
+  succeeded: red('✓'),
+  failed: green('✖'),
 };
 
 export function generateTempPath() {
