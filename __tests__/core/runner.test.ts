@@ -498,4 +498,28 @@ describe('runner', () => {
       fd: expect.any(Number),
     });
   });
+
+  it('runner instance can be reused for multiple runs', async () => {
+    runner.addJourney(new Journey({ name: 'first' }, noop));
+    const firstRun = await runner.run({
+      wsEndpoint,
+      outfd: fs.openSync(dest, 'w'),
+    });
+    expect(firstRun).toEqual({
+      first: { status: 'succeeded' },
+    });
+    /**
+     * A completed run should leave the runner instance in a reusable
+     * state so that newly registered journeys can be executed by
+     * invoking run again on the same instance.
+     */
+    runner.addJourney(new Journey({ name: 'second' }, noop));
+    const secondRun = await runner.run({
+      wsEndpoint,
+      outfd: fs.openSync(dest, 'w'),
+    });
+    expect(secondRun).toEqual({
+      second: { status: 'succeeded' },
+    });
+  });
 });
